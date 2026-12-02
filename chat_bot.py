@@ -1,21 +1,37 @@
 import dotenv  # pip install python-dotenv
 import os
+from openai import OpenAI  # pip install openai
 
 dotenv.load_dotenv()  # Helper function to access env variables.
 
-llm = OpenAI(  # mainly used as clients in place of llm.
+llm = OpenAI(  # the client: it holds your key and sends requests
     api_key=os.getenv('GROQ_API_KEY'),
     base_url='https://api.groq.com/openai/v1',
 )
 
 
 def bot(message):
-    answer = "bot: Hello. how can i help you?"
-    return answer
+    response = llm.chat.completions.create(
+        model='openai/gpt-oss-20b',
+        messages=[{
+            'role': 'user',
+            'content': message
+        }],
+        temperature=1,
+        max_completion_tokens=2048,
+        top_p=1,
+        reasoning_effort='medium',
+        # generate a peice and display it all at once, rather than streaming it in chunks(groups of token alltogether at one time)
+        stream=False,
+        stop=None
+
+
+    )
+    return response.choices[0].message.content
 
 
 def main():
-    user_input = input('Ask something')
+    user_input = input('Ask something: (type "q" to quit)').strip().lower()
     bot_answer = bot(user_input)
     print(bot_answer)
 
