@@ -9,25 +9,29 @@ llm = OpenAI(  # the client: it holds your key and sends requests
     base_url='https://api.groq.com/openai/v1',
 )
 
+messages = []
+
 
 def bot(message):
+    messages.append({
+        'role': 'user',
+        'content': message
+    })
     response = llm.chat.completions.create(
         model='openai/gpt-oss-20b',
-        messages=[{
-            'role': 'user',
-            'content': message
-        }],
-        temperature=1,
-        max_completion_tokens=2048,
-        top_p=1,
-        reasoning_effort='medium',
-        # generate a peice and display it all at once, rather than streaming it in chunks(groups of token alltogether at one time)
-        stream=False,
-        stop=None
+        messages=messages,
+        # temperature=1,
+        # max_completion_tokens=2048,
+        # top_p=1,
+        # reasoning_effort='medium',
+        # # generate a peice and display it all at once, rather than streaming it in chunks(groups of token alltogether at one time)
+        # stream=False,
+        # stop=None
 
 
     )
-    return response.choices[0].message.content
+    response_text = response.choices[0].message.content
+    return response_text
 
 
 def chat():
