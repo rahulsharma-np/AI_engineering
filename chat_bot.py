@@ -17,6 +17,7 @@ def bot(message):
         'role': 'user',
         'content': message
     })
+
     response = llm.chat.completions.create(
         model='openai/gpt-oss-20b',
         messages=messages,
@@ -31,6 +32,14 @@ def bot(message):
 
     )
     response_text = response.choices[0].message.content
+    messages.append(
+        {
+            'role': 'assistant',
+            # llm answers the user message and we append it to the messages list
+            'content': response_text
+        }
+    )
+
     return response_text
 
 
