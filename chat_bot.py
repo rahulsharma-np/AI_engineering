@@ -9,7 +9,14 @@ llm = OpenAI(  # the client: it holds your key and sends requests
     base_url='https://api.groq.com/openai/v1',
 )
 
-messages = []
+messages = [
+    {
+        'role': 'system',
+        'content': '''You are a helpful assistant.
+                    If you do not know something, say "I don't know" instead of guessing.
+                    Do not make up facts, links, or numbers.'''
+    }
+]
 
 
 def bot(message):
@@ -17,6 +24,7 @@ def bot(message):
         'role': 'user',
         'content': message
     })
+    # tokens
 
     response = llm.chat.completions.create(
         model='openai/gpt-oss-20b',
