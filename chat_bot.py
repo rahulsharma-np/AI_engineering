@@ -1,6 +1,9 @@
 import dotenv  # pip install python-dotenv
 import os
 from openai import OpenAI  # pip install openai
+import tiktoken  # pip install tiktoken
+from transformers import AutoTokenizer  # pip install transformers
+
 
 dotenv.load_dotenv()  # Helper function to access env variables.
 
@@ -48,12 +51,24 @@ class ChatBot:
         return response_text
 
     def chat(self):
+        encoding = AutoTokenizer.from_pretrained('openai/gpt-oss-20b')
         while True:
             user_input = input(
                 'Ask something: (type "q" to quit): ').strip().lower()
             if user_input == 'q':
                 print("Good luck !")
                 break
+
+            token_count = len(encoding.encode(user_input))
+            print(f'Token count: {token_count}')
+            if token_count > 10:
+                print("Your input exceeds the limit. Try a shorter prompt.")
+                continue
+
+            if self.total_tokens > 300:
+                print('Unfortunately, you exceeded the total token limit for today')
+                break
+
             bot_answer = self.bot(user_input)
             print(bot_answer)
 
@@ -69,7 +84,7 @@ def main():
     bot.chat()
     bot.report()
     # tracking tokens at conversation time.
-    print(f'Consumed tokens: {bot.total_tokens}') 
+    print(f'Consumed tokens: {bot.total_tokens}')
 
 
 if __name__ == '__main__':
