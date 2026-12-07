@@ -18,8 +18,11 @@ messages = [
     }
 ]
 
+total_tokens = 0
+
 
 def bot(message):
+    global total_tokens
     messages.append({
         'role': 'user',
         'content': message
@@ -48,6 +51,8 @@ def bot(message):
         }
     )
 
+    total_tokens = total_tokens + response.usage.total_tokens
+
     return response_text
 
 
@@ -60,10 +65,12 @@ def chat():
             break
         bot_answer = bot(user_input)
         print(bot_answer)
+        print(f'Consumed tokens: {total_tokens}')
 
 
 def main():
     chat()
+    print(f'Consumed tokens: {total_tokens}')
 
 
 if __name__ == '__main__':
