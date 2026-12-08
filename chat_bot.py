@@ -35,6 +35,7 @@ class ChatBot:
         response = self.llm.chat.completions.create(
             model='openai/gpt-oss-20b',
             messages=self.messages,
+            stream=True  # Stream the response for faster output
         )
         response_text = response.choices[0].message.content
         self.messages.append(
