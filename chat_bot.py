@@ -1,3 +1,5 @@
+import time
+
 import dotenv  # pip install python-dotenv
 import os
 from openai import OpenAI  # pip install openai
@@ -26,18 +28,45 @@ class ChatBot:
         self.input_tokens = 0
         self.output_tokens = 0
 
+    def trim_messages(self, max_number=4):
+        if len(self.messages) > max_number:
+            return
+        system_messages = [
+            msg for msg in self.messages if msg['role'] == 'system']
+        other_messages = [
+            msg for msg in self.messages if msg['role'] != 'system']
+        # Keep the last max_number messages
+        trimmed_messages = other_messages[-max_number:]
+        self.messages = [*system_messages + trimmed_messages]
+
     def bot(self, message):
         self.messages.append({
             'role': 'user',
             'content': message
         })
-
+        response_text = ''
         response = self.llm.chat.completions.create(
             model='openai/gpt-oss-20b',
             messages=self.messages,
             stream=True  # Stream the response for faster output
         )
-        response_text = response.choices[0].message.content
+
+        for chunk in response:
+            if chunk.choices:
+                delta = chunk.choices[0].delta.content
+                if delta:
+                    print(delta, end='', flush=True)
+                    response_text += delta
+                    time.sleep(0.05)  # Simulate typing effect
+
+            if chunk.usage:
+                self.total_tokens += chunk.usage.total_tokens
+                self.input_tokens += chunk.usage.prompt_tokens
+                self.output_tokens += chunk.usage.completion_tokens
+
+        print()  # Print a newline after the streamed response
+
+    # response_text = response.choices[0].message.content
         self.messages.append(
             {
                 'role': 'assistant',
@@ -45,9 +74,11 @@ class ChatBot:
             }
         )
 
-        self.total_tokens += response.usage.total_tokens
-        self.input_tokens += response.usage.prompt_tokens
-        self.output_tokens += response.usage.completion_tokens
+        self.trim_messages()
+
+    # self.total_tokens += response.usage.total_tokens
+    # self.input_tokens += response.usage.prompt_tokens
+    # self.output_tokens += response.usage.completion_tokens
 
         return response_text
 
@@ -70,8 +101,7 @@ class ChatBot:
                 print('Unfortunately, you exceeded the total token limit for today')
                 break
 
-            bot_answer = self.bot(user_input)
-            print(bot_answer)
+            self.bot(user_input)
 
     def report(self):
         for message in self.messages:
