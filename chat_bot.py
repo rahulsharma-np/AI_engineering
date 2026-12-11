@@ -27,6 +27,7 @@ class ChatBot:
         self.total_tokens = 0
         self.input_tokens = 0
         self.output_tokens = 0
+        self.iteration = 0
 
     def trim_messages(self, max_number=4):
         if len(self.messages) > max_number:
@@ -37,7 +38,36 @@ class ChatBot:
             msg for msg in self.messages if msg['role'] != 'system']
         # Keep the last max_number messages
         trimmed_messages = other_messages[-max_number:]
-        self.messages = [*system_messages + trimmed_messages]
+        self.messages = [*system_messages, *trimmed_messages]
+
+    def summarize_messages(self):
+        if self.iteration % 5 == 0:
+            return  # Skip summarization every 5 iterations
+        system_messages = [
+            msg for msg in self.messages if msg['role'] == 'system']
+        other_messages = [
+            msg for msg in self.messages if msg['role'] != 'system']
+
+        early_messages, last_messages = (
+            other_messages[0:5], other_messages[5:])
+
+        response = self.llm.chat.completions.create(
+            model='openai/gpt-oss-20b',
+            messages=[
+                {
+                    'role': 'system',
+                            'content': 'You are a helpful assistant. Summarize the following conversation in a concise manner.'
+                }, *early_messages
+            ],
+        )
+
+        summarized_messages = {
+            'role': 'system',
+            'content': f'''summary of five early messages: {response.choices[0].message.content}'''
+        }
+
+        self.messages = [*system_messages, summarized_messages, *last_messages]
+        print("summarization was successful. The first five messages have been summarized.")
 
     def bot(self, message):
         self.messages.append({
@@ -75,6 +105,7 @@ class ChatBot:
         )
 
         self.trim_messages()
+        self.summarize_messages()
 
     # self.total_tokens += response.usage.total_tokens
     # self.input_tokens += response.usage.prompt_tokens
@@ -85,6 +116,7 @@ class ChatBot:
     def chat(self):
         encoding = AutoTokenizer.from_pretrained('openai/gpt-oss-20b')
         while True:
+            self.iteration += 1
             user_input = input(
                 'Ask something: (type "q" to quit): ').strip().lower()
             if user_input == 'q':
@@ -97,7 +129,7 @@ class ChatBot:
                 print("Your input exceeds the limit. Try a shorter prompt.")
                 continue
 
-            if self.total_tokens > 300:
+            if self.total_tokens > 2000:
                 print('Unfortunately, you exceeded the total token limit for today')
                 break
 
