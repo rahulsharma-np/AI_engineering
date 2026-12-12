@@ -5,9 +5,39 @@ from openai import OpenAI
 dotenv.load_dotenv()  # Helper function to access env variables.
 
 
+class Analyzer:
+    def __init__(self):
+        self.llm = OpenAI(  # the client: it holds your key and sends requests
+            api_key=os.getenv('GROQ_API_KEY'),
+            base_url='https://api.groq.com/openai/v1',
+        )
+
+        self.messages = [
+            {
+                'role': 'system',
+                'content': '''Classify the sentiment of the following text as positive, negative, or neutral.'''
+            }
+        ]
+
+    def sentiment_analysis(self, text):
+        response = self.llm.chat.completions.create(
+            model='openai/gpt-oss-20b',
+            temperature=0.1,
+            messages=[
+                *self.messages,
+                {
+                    'role': 'user',
+                    'content': text
+                }
+            ],
+        )
+        return response.choices[0].message.content.strip()
+
+
 def main():
-    print("Welcome to the Sentiment Analysis Tool!")
-    pass
+    analyzer = Analyzer()
+    result = analyzer.sentiment_analysis("project is going on!")
+    print(result)
 
 
 if __name__ == "__main__":
