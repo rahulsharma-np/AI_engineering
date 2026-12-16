@@ -55,7 +55,7 @@ class Analyzer:
     def sentiment_analysis(self, text):
 
         # define label i.e for the output positive, negative or neutral
-        label = ['positive', 'negative', 'neutral']
+        label = ['Finances', 'musics', 'sports']
         result = self.classifier(text, candidate_labels=label)
         # response = self.llm.chat.completions.create(
         #     model='openai/gpt-oss-20b',
@@ -74,7 +74,7 @@ class Analyzer:
 def main():
     analyzer = Analyzer()
     result = analyzer.sentiment_analysis(
-        "cafe is normal as i thought.")
+        "a boy is playing a guitar in a park with his friends and family")
     print(result)
 
 
