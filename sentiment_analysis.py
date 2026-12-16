@@ -1,16 +1,24 @@
 import dotenv
 import os
 from openai import OpenAI
+from transformers import pipeline
+
 
 dotenv.load_dotenv()  # Helper function to access env variables.
 
 
 class Analyzer:
     def __init__(self):
-        self.llm = OpenAI(  # the client: it holds your key and sends requests
-            api_key=os.getenv('GROQ_API_KEY'),
-            base_url='https://api.groq.com/openai/v1',
-        )
+        # the client: it holds your key and sends requests
+        self.classifier = pipeline("zero-shot-classification",
+                                   model="typeform/distilbert-base-uncased-mnli")
+
+        # self.llm = OpenAI(  # the client: it holds your key and sends requests
+        #     api_key=os.getenv('GROQ_API_KEY'),
+        #     base_url='https://api.groq.com/openai/v1',
+        # )
+
+    # if we move on LLM is replaced by classifier = pipeline("")
 
         self.messages = [
             {
