@@ -53,23 +53,28 @@ class Analyzer:
         ]
 
     def sentiment_analysis(self, text):
-        response = self.llm.chat.completions.create(
-            model='openai/gpt-oss-20b',
-            temperature=0.1,
-            messages=[
-                *self.messages,
-                {
-                    'role': 'user',
-                    'content': text
-                }
-            ],
-        )
-        return response.choices[0].message.content.strip()
+
+        # define label i.e for the output positive, negative or neutral
+        label = ['positive', 'negative', 'neutral']
+        result = self.classifier(text, candidate_labels=label)
+        # response = self.llm.chat.completions.create(
+        #     model='openai/gpt-oss-20b',
+        #     temperature=0.1,
+        #     messages=[
+        #         *self.messages,
+        #         {
+        #             'role': 'user',
+        #             'content': text
+        #         }
+        #     ],
+        # )
+        return result['labels'][0]  # response.choices[0].message.content
 
 
 def main():
     analyzer = Analyzer()
-    result = analyzer.sentiment_analysis("this is cool!")
+    result = analyzer.sentiment_analysis(
+        "cafe is normal as i thought.")
     print(result)
 
 
