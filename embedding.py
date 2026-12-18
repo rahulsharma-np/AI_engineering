@@ -4,25 +4,7 @@ from sentence_transformers import SentenceTransformer, util
 
 dotenv.load_dotenv()  # Helper function to access env variables.
 
-model = SentenceTransformer(
-    'sentence-transformers/all-MiniLM-L6-v2')  # Load the model
-
-
-def find_closest(query, sentences):
-    embeddings = model.encode(sentences)
-    query_embedding = model.encode(query)
-
-    closest_index = 0
-    closest_score = -1
-
-    for index, vector in enumerate(embeddings):
-        similarity = util.cos_sim(vector, query_embedding).item()
-
-        if similarity > closest_score:
-            closest_index = index
-            closest_score = similarity
-
-    return sentences[closest_index]
+model = SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')
 
 
 def main():
@@ -32,9 +14,19 @@ def main():
         "That is a very happy person",
         "Today is a sunny day"
     ]
+
     query = 'I am feeling great today'
-    closest_sentence = find_closest(query, sentences)
-    print(closest_sentence)
+
+    embeddings = model.encode(sentences)
+    query_embedding = model.encode(query)
+
+    results = util.semantic_search(query_embedding, embeddings, top_k=2)
+
+    print(results)
+
+    # Nicer output: results[0] holds the hits for the first (only) query
+    for hit in results[0]:
+        print(f"{hit['score']:.3f}  {sentences[hit['corpus_id']]}")
 
 
 if __name__ == "__main__":
