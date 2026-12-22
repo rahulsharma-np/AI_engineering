@@ -26,6 +26,9 @@ def main():
         chunk_size=500,
         chunk_overlap=50
     )
+    chunks = text_splitter.split_documents(docs)
+    print(f'len(chunks)): {len(chunks)}')
+    print(f'first chunks: {chunks[0]}')
 
 
 if __name__ == "__main__":
