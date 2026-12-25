@@ -4,7 +4,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 import logging
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
-import hashlib
+import hashlib  # id generation model b
 
 logging.getLogger("pypdf").setLevel(logging.ERROR)
 
@@ -19,6 +19,10 @@ vectorstore = Chroma(
     persist_directory='./chroma',
     collection_metadata={'hnsw:space': 'cosine'}
 )
+
+
+def generate_id(docs):
+    return [hashlib.md5(doc.page_content.encode()).hexdigest() for doc in docs]
 
 
 def read_pdf_file(file_name):
@@ -42,10 +46,12 @@ def main():
         chunk_overlap=50
     )
     chunks = text_splitter.split_documents(docs)
-    vectorstore.add_documents(chunks)
-    all_docs = vectorstore.get()
-    print(len(all_docs["documents"]))
-    print(all_docs["documents"][0])
+    ids = generate_id(chunks)
+    print(ids[0])  # fetching first chunk idof doc object.
+    # vectorstore.add_documents(chunks)
+    # all_docs = vectorstore.get()
+    # print(len(all_docs["documents"]))
+    # print(all_docs["documents"][0])
     # print(f'len(chunks)): {len(chunks)}')
     # print(f'first chunks: {chunks[0]}')
     # texts = [chunk.page_content for chunk in chunks]
