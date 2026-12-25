@@ -7,9 +7,16 @@ from langchain_chroma import Chroma
 
 logging.getLogger("pypdf").setLevel(logging.ERROR)
 
+
 model = HuggingFaceEmbeddings(
     model_name="sentence-transformers/all-MiniLM-L6-v2",
     encode_kwargs={'normalize_embeddings': True}
+)
+vectorstore = Chroma(
+    collection_name="medical_store",
+    embedding_function=model,
+    persist_directory='./chroma',
+    collection_metadata={'hnsw:space': 'cosine'}
 )
 
 
@@ -34,12 +41,16 @@ def main():
         chunk_overlap=50
     )
     chunks = text_splitter.split_documents(docs)
+    vectorstore.add_documents(chunks)
+    all_docs = vectorstore.get()
+    print(len(all_docs["documents"]))
+    print(all_docs["documents"][0])
     # print(f'len(chunks)): {len(chunks)}')
     # print(f'first chunks: {chunks[0]}')
-    texts = [chunk.page_content for chunk in chunks]
-    vectors = model.embed_documents(texts)
-    print(f"Number of vectors: {len(vectors)}")
-    print(f"first vector dimension : {len(vectors[0])}")
+    # texts = [chunk.page_content for chunk in chunks]
+    # vectors = model.embed_documents(texts)
+    # print(f"Number of vectors: {len(vectors)}")
+    # print(f"first vector dimension : {len(vectors[0])}")
 
 
 if __name__ == "__main__":
