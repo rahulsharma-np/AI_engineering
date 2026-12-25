@@ -4,6 +4,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 import logging
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
+import hashlib
 
 logging.getLogger("pypdf").setLevel(logging.ERROR)
 
