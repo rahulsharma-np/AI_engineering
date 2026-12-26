@@ -47,8 +47,16 @@ def main():
     )
     chunks = text_splitter.split_documents(docs)
     ids = generate_id(chunks)
-    print(ids[0])  # fetching first chunk idof doc object.
-    # vectorstore.add_documents(chunks)
+    # print(ids[0])  # fetching first chunk idof doc object.
+    vectorstore.add_documents(chunks, ids=ids)
+    while True:
+        user_input = input(
+            'Ask something: (type "q" to quit): ').strip().lower()
+        if user_input == 'q':
+            print("Good luck !")
+            break
+        retrieved_chunks = vectorstore.similarity_search_with_score(
+            user_input, k=3)
     # all_docs = vectorstore.get()
     # print(len(all_docs["documents"]))
     # print(all_docs["documents"][0])
