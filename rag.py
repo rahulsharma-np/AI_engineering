@@ -20,8 +20,19 @@ vectorstore = Chroma(
     collection_metadata={'hnsw:space': 'cosine'}
 )
 
+system_prompt = f'''You are a medical information assistant. Answer the user's question using ONLY
+    the provided source documents below.
 
-def generate_id(docs):
+      Rules you must follow:
+      1. Base your answer ONLY on the provided sources — do not use outside knowledge
+      2. If the sources don't contain enough information to answer, say exactly: "I don't have enough information to answer
+      this question."
+      3. Cite sources using [Source N] notation whenever you use information from them
+      4. If sources contradict each other, mention the contradiction
+      5. Be concise — answer in 3-5 sentences unless the question requires more detail
+      6. Never speculate or make assumptions beyond what the sources say
+
+def generate_id(docs):             
     return [hashlib.md5(doc.page_content.encode()).hexdigest() for doc in docs]
 
 
@@ -57,10 +68,16 @@ def main():
             break
         retrieved_chunks = vectorstore.similarity_search_with_score(
             user_input, k=3)
+        for i, chunk in enumerate(retrieved_chunks):
+            print(f'--- chunk{i} ---\n')
+            print(f'score: {chunk[1]:.3f}')
+            print(f'metadata: source:{chunk[0].metadata['source']}')
+            print(f'page: {chunk[0].metadata['page']}')
+            print(f'{chunk[0].page_content[:200]}\n')
     # all_docs = vectorstore.get()
     # print(len(all_docs["documents"]))
     # print(all_docs["documents"][0])
-    # print(f'len(chunks)): {len(chunks)}')
+    # print(f'len(chunks)): {len(chunks)}') 
     # print(f'first chunks: {chunks[0]}')
     # texts = [chunk.page_content for chunk in chunks]
     # vectors = model.embed_documents(texts)
