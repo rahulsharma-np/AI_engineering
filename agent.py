@@ -13,7 +13,9 @@ llm = ChatGroq(
 def main():
     response = llm.invoke("whats about you?")
     print(response.content)
-    print(response.response_metadata)
+    print(response.usage_metadata)  # gives input_output_total_tokens
+    # fetch empty list cause llm is not using any tools
+    print(response.tool_calls)
 
 
 if __name__ == "__main__":
