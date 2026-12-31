@@ -11,7 +11,9 @@ llm = ChatGroq(
 
 
 def main():
-    pass
+    response = llm.invoke("whats about you?")
+    print(response.content)
+    print(response.response_metadata)
 
 
 if __name__ == "__main__":
