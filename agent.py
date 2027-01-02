@@ -6,7 +6,7 @@ from langchain_tavily import TavilySearch
 
 dotenv.load_dotenv()
 
-search_tool = TavilySearch(max_results=1)
+search_tool = TavilySearch(max_result=1)
 
 
 def get_weather(city):
